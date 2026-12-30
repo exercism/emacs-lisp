@@ -52,32 +52,32 @@
   "Converts a num string into a string of digits."
   (cond
    ((cl-find-if #'char-alphabetic-p num)
-    (signal 'letters-in-phone-num-error num))
+    (signal 'letters-in-phone-num-error `(,num)))
    ((cl-find-if #'char-punctuation-p num)
-    (signal 'punctuations-in-phone-num-error num)))
+    (signal 'punctuations-in-phone-num-error `(,num))))
   (let* ((digits (string-remove num (negate #'char-digit-p)))
          (n (length digits)))
     (cond
-     ((< n 10) (signal 'short-phone-num-error num))
-     ((> n 11) (signal 'long-phone-num-error num)))
+     ((< n 10) (signal 'short-phone-num-error `(,num)))
+     ((> n 11) (signal 'long-phone-num-error `(,num))))
     (if (= n 11)
         (if (= (aref digits 0) ?1)
             (setf digits (substring digits 1))
-          (signal 'country-code-error num)))
+          (signal 'country-code-error `(,num))))
     (let ((y (aref digits 0)))
       (cond
        ((= y ?0)
-        (signal 'area-code-starting-with-0-error num))
+        (signal 'area-code-starting-with-0-error `(,num)))
        ((= y ?1)
-        (signal 'area-code-starting-with-1-error num)))
+        (signal 'area-code-starting-with-1-error `(,num))))
     (let ((y (aref digits 3)))
       (cond
        ((= y ?0)
-        (signal 'exchange-code-starting-with-0-error num))
+        (signal 'exchange-code-starting-with-0-error `(,num)))
        ((= y ?1)
-        (signal 'exchange-code-starting-with-1-error num)))))
+        (signal 'exchange-code-starting-with-1-error `(,num))))))
     digits))
-    
+
 (defun area-code (num)
   (let ((digits (numbers num)))
     (substring digits 0 3)))
